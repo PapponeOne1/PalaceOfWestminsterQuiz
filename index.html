@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Palace of Westminster — Quick Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone-dark:#22252c;
+    --stone:#2c2f38;
+    --stone-light:#3a3e49;
+    --parchment:#e9e2cd;
+    --parchment-dim:#b9b3a0;
+    --gold:#c9a24b;
+    --gold-bright:#e0bd6e;
+    --commons-green:#3f6b4c;
+    --commons-green-bright:#5f9c74;
+    --lords-red:#8a2f3b;
+    --lords-red-bright:#c1495a;
+    --royal-blue:#2b4a72;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    background:
+      radial-gradient(ellipse at 50% -10%, #34394a 0%, var(--stone-dark) 55%),
+      var(--stone-dark);
+    color:var(--parchment);
+    font-family:'Crimson Text', serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:680px;
+    margin:0 auto;
+    padding:36px 20px 60px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:28px;
+    position:relative;
+  }
+  .arch{
+    width:100%;
+    height:14px;
+    margin:0 auto 18px;
+    background:
+      repeating-linear-gradient(90deg,
+        var(--gold) 0px, var(--gold) 2px,
+        transparent 2px, transparent 26px);
+    opacity:0.55;
+  }
+  h1{
+    font-family:'Spectral', serif;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-size:1.4rem;
+    margin:0;
+    color:var(--parchment);
+  }
+  h1 span{color:var(--gold-bright);}
+  .subtitle{
+    font-family:'Spectral', serif;
+    font-style:italic;
+    font-weight:400;
+    color:var(--parchment-dim);
+    font-size:1rem;
+    margin-top:6px;
+    letter-spacing:0.02em;
+  }
+
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-family:'Spectral', serif;
+    font-size:0.85rem;
+    letter-spacing:0.04em;
+    color:var(--parchment-dim);
+    margin:26px 0 8px;
+    text-transform:uppercase;
+  }
+  .progress-row .score{color:var(--gold-bright); font-weight:600;}
+  .track{
+    position:relative;
+    height:10px;
+    border-radius:6px;
+    background:var(--stone);
+    border:1px solid #454a58;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--commons-green), var(--gold));
+    transition:width 0.35s ease;
+  }
+
+  .card{
+    background:linear-gradient(180deg, var(--stone-light), var(--stone));
+    border:1px solid #4a4f5c;
+    border-radius:8px;
+    padding:30px 26px;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,0.6);
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:3px;
+    background:linear-gradient(90deg, var(--lords-red), var(--gold), var(--commons-green));
+    border-radius:8px 8px 0 0;
+  }
+  .qnum{
+    font-family:'Spectral', serif;
+    color:var(--gold-bright);
+    font-size:0.8rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .question{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:1.24rem;
+    line-height:1.4;
+    margin-bottom:24px;
+    color:var(--parchment);
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+  .opt{
+    text-align:left;
+    background:var(--stone-dark);
+    border:1px solid #4a4f5c;
+    color:var(--parchment);
+    font-family:'Crimson Text', serif;
+    font-size:1.04rem;
+    padding:13px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--gold);
+    background:#33384345;
+    transform:translateX(2px);
+  }
+  .opt:disabled{cursor:default;}
+  .opt.correct{
+    border-color:var(--commons-green-bright);
+    background:rgba(63,107,76,0.35);
+    color:#d9f0e0;
+  }
+  .opt.wrong{
+    border-color:var(--lords-red-bright);
+    background:rgba(138,47,59,0.35);
+    color:#f5d9dc;
+  }
+  .opt.dim{opacity:0.5;}
+
+  .feedback{
+    margin-top:20px;
+    padding:14px 16px;
+    border-radius:6px;
+    font-family:'Spectral', serif;
+    font-style:italic;
+    font-size:0.98rem;
+    line-height:1.5;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.correct{
+    background:rgba(63,107,76,0.22);
+    border:1px solid var(--commons-green);
+    color:#cdeada;
+  }
+  .feedback.wrong{
+    background:rgba(138,47,59,0.22);
+    border:1px solid var(--lords-red);
+    color:#f2d3d7;
+  }
+  .feedback b{color:var(--gold-bright); font-style:normal;}
+
+  .next-row{
+    margin-top:22px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  button.next{
+    font-family:'Spectral', serif;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    font-size:0.85rem;
+    background:var(--gold);
+    color:#22252c;
+    border:none;
+    padding:11px 22px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:700;
+    display:none;
+  }
+  button.next.show{display:inline-block;}
+  button.next:hover{background:var(--gold-bright);}
+
+  /* end screen */
+  .end{
+    text-align:center;
+    padding:20px 6px 6px;
+  }
+  .end .rose{
+    width:110px;height:110px;
+    margin:0 auto 20px;
+    border-radius:50%;
+    background:
+      conic-gradient(var(--gold) calc(var(--pct) * 1%), #454a58 0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .end .rose::after{
+    content:attr(data-pct);
+    width:82px;height:82px;
+    border-radius:50%;
+    background:var(--stone-dark);
+    color:var(--gold-bright);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Spectral',serif;
+    font-weight:700;
+    font-size:1.15rem;
+  }
+  .end h2{
+    font-family:'Spectral', serif;
+    font-size:1.4rem;
+    color:var(--gold-bright);
+    margin:6px 0 2px;
+  }
+  .end .title-role{
+    font-family:'Spectral', serif;
+    font-style:italic;
+    color:var(--parchment-dim);
+    margin-bottom:22px;
+    font-size:1rem;
+  }
+  .end .stats{
+    font-family:'Crimson Text', serif;
+    color:var(--parchment);
+    margin-bottom:26px;
+    font-size:1.05rem;
+  }
+  button.restart{
+    font-family:'Spectral', serif;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    font-size:0.85rem;
+    background:transparent;
+    color:var(--gold-bright);
+    border:1px solid var(--gold);
+    padding:11px 24px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  button.restart:hover{background:rgba(201,162,75,0.12);}
+
+  footer{
+    text-align:center;
+    margin-top:30px;
+    font-family:'Spectral', serif;
+    font-size:0.75rem;
+    color:var(--parchment-dim);
+    opacity:0.7;
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .fill, .opt{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="arch"></div>
+    <h1>Palace of <span>Westminster</span></h1>
+    <div class="subtitle">Quick quiz — 10 random questions, every time</div>
+  </header>
+
+  <div id="quizArea">
+    <div class="progress-row">
+      <span id="bayLabel">Question 1 of 10</span>
+      <span class="score" id="scoreLabel">Score: 0/0</span>
+    </div>
+    <div class="track"><div class="fill" id="fillBar"></div></div>
+
+    <div class="card">
+      <div class="qnum" id="qnum">Question 1</div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row">
+        <button class="next" id="nextBtn">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endArea" style="display:none;"></div>
+
+  <footer>Based on a condensed summary of the Palace of Westminster article — pool of 100 facts, 10 drawn at random each visit</footer>
+</div>
+
+<script>
+// Pool of 100 questions, drawn from a condensed summary of facts about the Palace of Westminster.
+const QUESTIONS = [
+{q:"What is the Palace of Westminster colloquially known as?", o:["The Houses of Parliament","Westminster Hall","The Royal Palace","Parliament House"], a:0},
+{q:"Which two chambers meet in the Palace of Westminster?", o:["The House of Commons and House of Lords","The House of Commons and the Privy Council","The House of Lords and the Supreme Court","The House of Commons and the Cabinet"], a:0},
+{q:"In which area of London is the palace located?", o:["Westminster","Kensington","Camden","Southwark"], a:0},
+{q:"Since what year has the palace been a Grade I listed building?", o:["1970","1987","1834","1512"], a:0},
+{q:"Since what year has the palace been part of a UNESCO World Heritage Site?", o:["1987","1970","1997","1858"], a:0},
+{q:"Along with the palace, which two other sites make up that World Heritage listing?", o:["Westminster Abbey and St Margaret's Church","St Paul's Cathedral and the Tower of London","Buckingham Palace and Kensington Palace","Westminster Cathedral and Big Ben"], a:0},
+{q:"What architectural style is the rebuilt palace designed in?", o:["Perpendicular Gothic Revival","Romanesque","Baroque","Neoclassical"], a:0},
+{q:"Who were the two main architects of the rebuilt palace?", o:["Charles Barry and Augustus Pugin","Christopher Wren and Nicholas Hawksmoor","Giles Gilbert Scott and John Soane","George Gilbert Scott and J. L. Pearson"], a:0},
+{q:"What is the total floor area of the palace?", o:["112,476 m\u00b2 (1,210,680 sq ft)","50,000 m\u00b2","250,000 m\u00b2","75,000 m\u00b2"], a:0},
+{q:"What has \"Westminster\" become, referring to the UK Parliament and government?", o:["A metonym","An acronym","An eponym","A homonym"], a:0},
+
+{q:"Which historical king may have used the site during his reign from 1016 to 1035?", o:["Cnut","Edward the Confessor","William II","Henry VIII"], a:0},
+{q:"Which king built a palace and the first Westminster Abbey around 1045\u20131050?", o:["Edward the Confessor","Cnut","William the Conqueror","Henry III"], a:0},
+{q:"What is the oldest surviving part of the palace, dating to William II's reign?", o:["Westminster Hall","The Central Lobby","The Robing Room","St Stephen's Chapel"], a:0},
+{q:"In what year did a fire destroy the royal apartments, ending the palace's role as the main royal residence?", o:["1512","1534","1605","1834"], a:0},
+{q:"Which king moved the royal residence to the Palace of Whitehall after the 1512 fire?", o:["Henry VIII","Henry VII","Edward VI","Charles I"], a:0},
+{q:"From whom did Henry VIII seize the Palace of Whitehall?", o:["Cardinal Thomas Wolsey","Cardinal John Fisher","Thomas Cromwell","Archbishop Cranmer"], a:0},
+{q:"What is considered the first Parliament of England, meeting at the palace in 1295?", o:["The \"Model Parliament\"","The Curia Regis","The Long Parliament","The Rump Parliament"], a:0},
+{q:"Which chapel did the House of Commons adapt for its use in the 16th century?", o:["St Stephen's Chapel","The Painted Chamber","The White Chamber","Westminster Hall"], a:0},
+{q:"Which chamber did the House of Lords use from 1801?", o:["The White Chamber","St Stephen's Chapel","The Painted Chamber","The Robing Room"], a:0},
+{q:"Who undertook the last set of pre-fire alterations to the palace, between 1824 and 1827?", o:["Sir John Soane","James Wyatt","John Vardy","Charles Barry"], a:0},
+
+{q:"On what date did the great fire destroy most of the old palace?", o:["16 October 1834","10 May 1941","5 November 1605","11 May 1812"], a:0},
+{q:"What object being destroyed caused the 1834 fire?", o:["Tally sticks","Old parliamentary records","Candles","Coal"], a:0},
+{q:"Which medieval hall survived the 1834 fire?", o:["Westminster Hall","The Central Lobby","St Stephen's Chapel","The Painted Chamber"], a:0},
+{q:"Which other structure, besides Westminster Hall, also survived the 1834 fire?", o:["The Jewel Tower","Speaker's Tower","Victoria Tower","The Central Lobby"], a:0},
+{q:"Which almost-completed palace did William IV offer to Parliament after the fire, an offer that was rejected?", o:["Buckingham Palace","Kensington Palace","St James's Palace","Whitehall Palace"], a:0},
+{q:"Which architect won the competition to design the new palace?", o:["Charles Barry","Augustus Pugin","John Soane","Giles Gilbert Scott"], a:0},
+{q:"Who assisted Barry with the Gothic architectural details?", o:["Augustus Pugin","John Soane","James Wyatt","John Vardy"], a:0},
+{q:"In what year was the new Lords Chamber completed?", o:["1847","1852","1860","1870"], a:0},
+{q:"In what year was the new Commons Chamber completed?", o:["1852","1847","1858","1870"], a:0},
+{q:"Roughly how long did construction of the new palace take in total?", o:["About 30 years","About 10 years","About 50 years","About 5 years"], a:0},
+
+{q:"On how many separate occasions was the palace hit by bombs during WWII?", o:["Fourteen","Four","Twenty","Eight"], a:0},
+{q:"Which statue was lifted from its pedestal and had its sword bent by a 1940 bomb?", o:["The statue of Richard the Lionheart","The statue of Oliver Cromwell","The statue of Queen Victoria","The statue of Winston Churchill"], a:0},
+{q:"On what date did the worst WWII raid on the palace occur?", o:["The night of 10\u201311 May 1941","26 September 1940","16 October 1834","17 June 1974"], a:0},
+{q:"How many people were killed in the 10\u201311 May 1941 raid?", o:["Three","One","Ten","None"], a:0},
+{q:"Which chamber was destroyed during that raid, while Westminster Hall was saved?", o:["The Commons Chamber","The Lords Chamber","Westminster Hall","The Central Lobby"], a:0},
+{q:"In what year was the rebuilt Commons Chamber completed?", o:["1950","1945","1941","1955"], a:0},
+{q:"Which architect designed the rebuilt Commons Chamber?", o:["Giles Gilbert Scott","Charles Barry","George Gilbert Scott","Augustus Pugin"], a:0},
+{q:"Which king opened the rebuilt Commons Chamber in 1950?", o:["King George VI","King George V","Queen Elizabeth II","King Edward VIII"], a:0},
+
+{q:"In what year did Parliament acquire the Norman Shaw Building for extra office space?", o:["1975","1985","1995","1970"], a:0},
+{q:"What is the name of the custom-built office building completed in 2000?", o:["Portcullis House","Norman Shaw Building","Speaker's House","Westminster House"], a:0},
+
+{q:"In what year did the House of Commons vote for both houses to vacate the palace for refurbishment?", o:["2018","2015","2022","2025"], a:0},
+{q:"What joint committee was formed in 2022 to oversee the Restoration and Renewal works?", o:["The Restoration and Renewal Client Board","The Parliamentary Estate Committee","The Palace Trust","The Heritage Board"], a:0},
+{q:"As of the article's most recent update, had a restoration plan been agreed?", o:["No","Yes","Partially","Only for the Commons"], a:0},
+
+{q:"What type of stone did Charles Barry originally choose for the rebuilt palace's exterior?", o:["Anston limestone","Clipsham stone","Portland stone","Purbeck marble"], a:0},
+{q:"From which two locations was the original Anston stone quarried?", o:["Anston, South Yorkshire, and Mansfield Woodhouse, Nottinghamshire","Portland, Dorset, and Bath, Somerset","Rutland and Yorkshire","Kent and Surrey"], a:0},
+{q:"Roughly how many quarries did Barry's team consider before choosing?", o:["102","10","50","25"], a:0},
+{q:"What problem caused much of the original stonework to be replaced?", o:["Decay from pollution and poor-quality stone","War damage","Fire damage","Flooding"], a:0},
+{q:"What honey-coloured stone from Rutland began replacing the decaying Anston limestone from 1928?", o:["Clipsham stone","Anston stone","Portland stone","Bath stone"], a:0},
+{q:"In what years did the most recent stone conservation programme run?", o:["1981 to 1994","1928 to 1939","1945 to 1955","1960 to 1970"], a:0},
+
+{q:"How many main towers does the Palace of Westminster have?", o:["Three","Two","Four","Five"], a:0},
+{q:"What is the name of the tallest tower, at 323 feet?", o:["Victoria Tower","Elizabeth Tower","Central Tower","St Stephen's Tower"], a:0},
+{q:"What entrance, used by the monarch, is at the base of Victoria Tower?", o:["The Sovereign's Entrance","The Peers' Entrance","The Members' Entrance","St Stephen's Entrance"], a:0},
+{q:"What is housed within the main body of Victoria Tower?", o:["The Parliamentary Archives","The Royal Apartments","The House of Commons Library","The Crown Jewels"], a:0},
+{q:"What flag flies from Victoria Tower's flagstaff when the Sovereign is present?", o:["The Royal Standard","The Union Flag","The Flag of St George","The European flag"], a:0},
+{q:"What was the Elizabeth Tower called before 2012?", o:["The Clock Tower","St Stephen's Tower","The Central Tower","The Belfry Tower"], a:0},
+{q:"What event is the Elizabeth Tower's 2012 renaming meant to commemorate?", o:["The Diamond Jubilee of Elizabeth II","The Coronation of Charles III","The Golden Jubilee of Elizabeth II","The Millennium"], a:0},
+{q:"Who designed the Clock Tower, now called the Elizabeth Tower?", o:["Augustus Pugin","Charles Barry","Edward John Dent","Edmund Beckett Denison"], a:0},
+{q:"What is the nickname of the Great Bell housed in the Elizabeth Tower?", o:["Big Ben","Great Tom","Great Paul","The Sanctus Bell"], a:0},
+{q:"In what year did the Great Clock enter service?", o:["1859","1847","1870","1885"], a:0},
+{q:"What is the light in the Elizabeth Tower's lantern called, which shows when Parliament is sitting after dark?", o:["The Ayrton Light","The Beacon Light","The Speaker's Lamp","The Sovereign's Lantern"], a:0},
+{q:"What is the shortest of the palace's three main towers, standing over the Central Lobby?", o:["The Central Tower","Victoria Tower","Elizabeth Tower","St Stephen's Tower"], a:0},
+{q:"Whose insistence led to the addition of the Central Tower, for ventilation purposes?", o:["Dr. David Boswell Reid","Charles Barry","Augustus Pugin","John Soane"], a:0},
+{q:"What is the tower housing the public entrance to the palace called?", o:["St Stephen's Tower","Speaker's Tower","Chancellor's Tower","Victoria Tower"], a:0},
+{q:"What are the two smaller pavilion towers named after the Speaker and Lord Chancellor called?", o:["Speaker's Tower and Chancellor's Tower","Victoria Tower and Elizabeth Tower","Norman Tower and Tudor Tower","King's Tower and Queen's Tower"], a:0},
+
+{q:"What is the name of the public park along the river south of the palace?", o:["Victoria Tower Gardens","College Green","Old Palace Yard","Black Rod's Garden"], a:0},
+{q:"Which small triangular green opposite the House of Lords is commonly used for TV interviews with politicians?", o:["College Green","Victoria Tower Gardens","Cromwell Green","New Palace Yard"], a:0},
+
+{q:"Roughly how many rooms does the Palace of Westminster contain?", o:["Over 1,100","About 500","About 2,500","About 300"], a:0},
+{q:"Approximately how many staircases are in the palace?", o:["100","50","200","25"], a:0},
+{q:"Approximately how many miles of passageways does the palace have?", o:["3 miles","1 mile","10 miles","Half a mile"], a:0},
+
+{q:"What is the large hall from which corridors lead to the Commons, Lords, and Westminster Hall called?", o:["The Central Lobby","The Peers' Lobby","The Members' Lobby","St Stephen's Hall"], a:0},
+{q:"What is the suite of rooms reserved for the reigning monarch called?", o:["The Royal Apartments","The Prince's Chamber","The Robing Room","The State Rooms"], a:0},
+{q:"What is the square landing at the top of the Sovereign's Entrance staircase called?", o:["The Norman Porch","The Central Lobby","St Stephen's Hall","The Peers' Lobby"], a:0},
+{q:"In which room does the Sovereign change into official robes before the State Opening of Parliament?", o:["The Robing Room","The Royal Gallery","The Prince's Chamber","The Norman Porch"], a:0},
+{q:"What legendary theme decorates the Robing Room's frescoes, painted by William Dyce?", o:["The legend of King Arthur","The Tudor dynasty","The Gunpowder Plot","The Norman Conquest"], a:0},
+{q:"What is the large room used for the royal procession at State Openings, located north of the Robing Room?", o:["The Royal Gallery","The Prince's Chamber","The Robing Room","The Peers' Lobby"], a:0},
+{q:"Which artist painted the two large, now-deteriorated murals in the Royal Gallery?", o:["Daniel Maclise","William Dyce","John Gibson","Charles West Cope"], a:0},
+{q:"What are the subjects of Maclise's two Royal Gallery murals?", o:["The Death of Nelson and The Meeting of Wellington and Bl\u00fccher","The Battle of Hastings and The Armada","The Coronation of Victoria and The Death of Wolfe","The Gunpowder Plot and The Great Fire"], a:0},
+{q:"What is the small anteroom between the Royal Gallery and the Lords Chamber called?", o:["The Prince's Chamber","The Royal Gallery","The Robing Room","The Norman Porch"], a:0},
+{q:"What historical dynasty is the decorative theme of the Prince's Chamber?", o:["The Tudor dynasty","The Stuart dynasty","The Plantagenet dynasty","The Norman dynasty"], a:0},
+{q:"Which sculptor created the statue of Queen Victoria flanked by Justice and Clemency in the Prince's Chamber?", o:["John Gibson","Daniel Maclise","William Theed","Richard Burchett"], a:0},
+
+{q:"What colour are the benches in the House of Lords Chamber?", o:["Red","Green","Blue","Purple"], a:0},
+{q:"What cushion, stuffed with wool, does the presiding officer of the Lords sit on?", o:["The Woolsack","The Speaker's Chair","The Throne","The Table of the House"], a:0},
+{q:"What antechamber lies directly north of the Lords Chamber?", o:["The Peers' Lobby","The Members' Lobby","The Central Lobby","St Stephen's Hall"], a:0},
+{q:"What decorative feature forms the centrepiece of the Peers' Lobby floor?", o:["A Tudor rose","A royal coat of arms","A compass rose","A Latin inscription"], a:0},
+{q:"What was the Central Lobby originally named, due to its shape?", o:["Octagon Hall","Central Hall","St Stephen's Hall","The Great Hall"], a:0},
+{q:"What English term originated from constituents meeting their MPs in the Central Lobby?", o:["\"Lobbying\"","\"Canvassing\"","\"Petitioning\"","\"Whipping\""], a:0},
+{q:"Which four patron saints are depicted in mosaics above the Central Lobby's doorways?", o:["Saint George, Saint Andrew, Saint David, and Saint Patrick","Saint Peter, Saint Paul, Saint John, and Saint Luke","Saint Michael, Saint Gabriel, Saint Edward, and Saint Thomas","Saint Stephen, Saint Margaret, Saint Alban, and Saint Chad"], a:0},
+{q:"What antechamber, similar to the Peers' Lobby, lies just south of the Commons Chamber?", o:["The Members' Lobby","The Peers' Lobby","The Central Lobby","The Prince's Chamber"], a:0},
+{q:"What is the unrepaired archway in the Members' Lobby, left as a WWII reminder, known as?", o:["The Rubble Arch (or Churchill Arch)","The Norman Arch","The Sovereign's Arch","The Victory Arch"], a:0},
+{q:"Which two prime ministers are honoured with bronze statues flanking that archway?", o:["Winston Churchill and David Lloyd George","Winston Churchill and Clement Attlee","David Lloyd George and Herbert Asquith","Neville Chamberlain and Winston Churchill"], a:0},
+
+{q:"What colour are the benches in the House of Commons Chamber?", o:["Green","Red","Blue","Gold"], a:0},
+{q:"How many of the 650 MPs can the Commons Chamber physically seat?", o:["427","650","500","300"], a:0},
+{q:"Which country gifted the Speaker's Chair to the House of Commons?", o:["Australia","Canada","New Zealand","South Africa"], a:0},
+{q:"Which country gifted the Table of the House in the Commons?", o:["Canada","Australia","New Zealand","India"], a:0},
+{q:"Which country gifted the dispatch boxes used by front-bench MPs?", o:["New Zealand","Canada","Australia","South Africa"], a:0},
+{q:"Who was the last monarch to enter the House of Commons Chamber, in 1642?", o:["King Charles I","King Charles II","King James I","King George III"], a:0},
+{q:"Roughly how far apart are the two red lines on the Commons Chamber floor, said to be \"two sword-lengths\"?", o:["About 8 feet 2 inches (2.5 m)","About 3 feet","About 15 feet","About 20 feet"], a:0},
+{q:"For which king was Westminster Hall's hammerbeam roof commissioned in 1393?", o:["Richard II","Richard I","William II","Henry VIII"], a:0},
+{q:"Who was the royal carpenter who built Westminster Hall's hammerbeam roof?", o:["Hugh Herland","Henry Yevele","Charles Barry","Augustus Pugin"], a:0},
+{q:"What has Westminster Hall traditionally been used for since the 20th century, regarding funerals?", o:["Lyings in state and ceremonial funerals","Royal weddings","Coronation banquets only","Parliamentary elections"], a:0}
+];
+
+const POOL_SIZE = 10;
+
+const state = {
+  order: [],
+  idx: 0,
+  correctCount: 0,
+  answered: false
+};
+
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function shuffleOptions(question){
+  const correctText = question.o[question.a];
+  const opts = question.o.map((text,i)=>({text, correct:i===question.a}));
+  const shuffled = shuffleArray(opts);
+  return {text:question.q, opts:shuffled, correctText};
+}
+
+function init(){
+  const drawn = shuffleArray(QUESTIONS).slice(0, POOL_SIZE);
+  state.order = drawn.map(shuffleOptions);
+  state.idx = 0;
+  state.correctCount = 0;
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('endArea').style.display='none';
+  document.getElementById('endArea').innerHTML='';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  state.answered = false;
+  const total = state.order.length;
+  const current = state.order[state.idx];
+
+  document.getElementById('bayLabel').textContent = `Question ${state.idx+1} of ${total}`;
+  document.getElementById('scoreLabel').textContent = `Score: ${state.correctCount}/${state.idx}`;
+  document.getElementById('fillBar').style.width = `${(state.idx/total)*100}%`;
+  document.getElementById('qnum').textContent = `Question ${state.idx+1}`;
+  document.getElementById('questionText').textContent = current.text;
+
+  const optionsArea = document.getElementById('optionsArea');
+  optionsArea.innerHTML='';
+  current.opts.forEach((opt)=>{
+    const btn = document.createElement('button');
+    btn.className='opt';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', ()=>handleAnswer(opt, current));
+    optionsArea.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className='feedback';
+  fb.textContent='';
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function handleAnswer(chosenOpt, current){
+  if(state.answered) return;
+  state.answered = true;
+
+  const buttons = document.querySelectorAll('.opt');
+  buttons.forEach(btn=>{
+    btn.disabled = true;
+    const matches = btn.textContent === current.opts.find(o=>o.correct).text;
+    if(matches){
+      btn.classList.add('correct');
+    }
+    if(btn.textContent === chosenOpt.text && !chosenOpt.correct){
+      btn.classList.add('wrong');
+    }
+    if(!matches && btn.textContent !== chosenOpt.text){
+      btn.classList.add('dim');
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  if(chosenOpt.correct){
+    state.correctCount++;
+    fb.className='feedback show correct';
+    fb.innerHTML = `Correct. <b>${current.correctText}</b> is right.`;
+  } else {
+    fb.className='feedback show wrong';
+    fb.innerHTML = `Not quite — the correct answer is <b>${current.correctText}</b>.`;
+  }
+
+  document.getElementById('scoreLabel').textContent = `Score: ${state.correctCount}/${state.idx+1}`;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  state.idx++;
+  if(state.idx >= state.order.length){
+    showEnd();
+  } else {
+    renderQuestion();
+  }
+});
+
+function showEnd(){
+  document.getElementById('quizArea').style.display='none';
+  const total = state.order.length;
+  const pct = Math.round((state.correctCount/total)*100);
+
+  let role;
+  if(pct>=90) role="Serjeant at Arms";
+  else if(pct>=70) role="Member of Parliament";
+  else if(pct>=40) role="Palace Tour Guide-in-Training";
+  else role="First-Time Visitor";
+
+  const end = document.getElementById('endArea');
+  end.style.display='block';
+  end.innerHTML = `
+    <div class="end">
+      <div class="rose" style="--pct:${pct}" data-pct="${pct}%"></div>
+      <h2>${state.correctCount} out of ${total} correct</h2>
+      <div class="title-role">You leave the palace as: ${role}</div>
+      <div class="stats">You answered ${pct}% of this round correctly.</div>
+      <button class="restart" id="restartBtn">Draw 10 new questions →</button>
+    </div>
+  `;
+  document.getElementById('restartBtn').addEventListener('click', init);
+}
+
+init();
+</script>
+</body>
+</html>
